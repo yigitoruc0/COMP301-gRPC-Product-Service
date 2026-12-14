@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+package product;
+
+option java_package = "com.example.product";
+option java_multiple_files = true;
+option java_outer_classname = "ProductProto";
+
+// A single product in the catalog.
+message Product {
+  int32  product_id  = 1;
+  string name        = 2;
+  string description = 3;
+  double price       = 4;
+  bool   available   = 5;
+  string category    = 6;
+  // Task 5.2 - schema evolution: new field with the next unused number.
+  float  rating      = 7;
+}
+
+// Lookup by ID. product_id uses field number 1, so
+// productId = 150 serializes to 08 96 01.
+message ProductRequest {
+  int32 product_id = 1;
+}
+
+// Empty request (no fields).
+message ProductListRequest {
+}
+
+// A list of products.
+message ProductListResponse {
+  repeated Product products = 1;
+}
+
+service ProductService {
+  // Unary: one ID in, one Product out.
+  rpc GetProduct (ProductRequest) returns (Product);
+
+  // Unary: empty request in, all available products in one response.
+  rpc GetAvailableProducts (ProductListRequest) returns (ProductListResponse);
+
+  // Server streaming: available products sent one message at a time.
+  rpc StreamProducts (ProductListRequest) returns (stream Product);
+}
